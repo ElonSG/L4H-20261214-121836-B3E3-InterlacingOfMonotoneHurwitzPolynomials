@@ -1,0 +1,2 @@
+'HurwitzThreshold.discriminant_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HurwitzThreshold.strict_failure_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
