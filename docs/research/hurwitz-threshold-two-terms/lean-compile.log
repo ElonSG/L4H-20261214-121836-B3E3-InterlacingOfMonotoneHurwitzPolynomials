@@ -1,0 +1,7 @@
+'HurwitzThresholdExpansions.quartic_core_discriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HurwitzThresholdExpansions.negative_between_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HurwitzThresholdExpansions.size_four_log_derivatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HurwitzThresholdExpansions.size_five_log_derivatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HurwitzThresholdExpansions.size_five_secondary_log_derivatives' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
