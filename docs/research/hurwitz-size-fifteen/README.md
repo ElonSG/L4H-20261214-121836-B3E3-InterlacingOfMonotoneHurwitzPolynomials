@@ -35,6 +35,31 @@ In the original variable the reciprocal quadratics $v^2+xt$ give decreasing lowe
 
 The exact arithmetic checks 22,860 early-genus comparisons, 727 positive Gamma coefficient series and 1,152 signed evaluation tails. The latter checks use the 96 profiles without singleton parts in the two sizes, exact denominator cancellation and the positive-tail induction. The source normalization and completeness of this reduction are in the earlier written arguments. Lean checks the root-order implications of these finite criteria.
 
+## Independent checks of the early range
+
+The reference convolution completed all 508 comparisons per genus
+through \(G=40\). An independent run checked all comparisons for
+\(38\le G\le44\), using signed packed integer multiplication for
+the univariate parameter polynomials. The two runs agree on the
+overlap \(38\le G\le40\), and together cover all \(0\le G<45\).
+
+In the packed multiplication, put each coefficient in a block of
+\(B\) bits and take the base \(2^B\). If the coefficient magnitudes
+have bit bounds \(L,R\), and at most \(T\) products contribute to
+each coefficient, then \(B>L+R+\lceil\log_2 T\rceil+1\) makes
+every convolution coefficient have magnitude strictly less than
+\(2^{B-1}\). Evaluate the two input polynomials at \(2^B\),
+multiply them as signed integers, and unpack in the signed interval
+\([-2^{B-1},2^{B-1})\), carrying one whenever the current digit
+is read as negative. This is the same convolution since each next
+coefficient is determined by the congruence modulo \(2^B\).
+A finite cross-check compares 1,024 signed products with the
+reference multiplication.
+
+The coefficient-identity and tail runs use the reference code.
+The canonical replay below uses the reference code throughout and
+uses Cargo with lockfile-compatible version 1.95.0.
+
 Run `./replay.sh` from a topic checkout with Mathlib prepared at `lean/environment`, or set `HURWITZ_LEAN_ENV` to a prepared environment with the same locks. The replay uses the installed Rustup toolchain 1.95.0 for Cargo lockfile version 4. Podoliako v3 reports overlapping finite-genus results. The full all-genus assertion at arbitrary size remains open. [Podoliako v3](https://zenodo.org/records/25540709/files/bt_monotone_hurwitz.pdf)
 
 The original technical contribution is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
