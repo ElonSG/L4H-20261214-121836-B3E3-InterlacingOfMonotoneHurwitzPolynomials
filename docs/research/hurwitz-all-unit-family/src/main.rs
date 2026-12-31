@@ -120,6 +120,7 @@ fn main() {
         [] => verify_all_units(192),
         [family] if family == "single-double" => two_marked_cycles::verify(128),
         [family] if family == "single-triple" => two_marked_cycles::verify_triple(128),
+        [family] if family == "two-doubles" => two_marked_cycles::verify_two_doubles(128),
         [end] => verify_all_units(end.parse().unwrap()),
         [family, end] if family == "single-double" => {
             two_marked_cycles::verify(end.parse().unwrap())
@@ -127,8 +128,9 @@ fn main() {
         [family, end] if family == "single-triple" => {
             two_marked_cycles::verify_triple(end.parse().unwrap())
         }
-        _ => panic!(
-            "expected an all-unit cutoff or single-double or single-triple with an optional cutoff"
-        ),
+        [family, end] if family == "two-doubles" => {
+            two_marked_cycles::verify_two_doubles(end.parse().unwrap())
+        }
+        _ => panic!("expected an all-unit cutoff or a family name with optional cutoff"),
     }
 }

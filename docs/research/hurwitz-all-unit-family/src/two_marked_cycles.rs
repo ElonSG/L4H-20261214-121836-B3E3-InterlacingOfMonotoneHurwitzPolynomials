@@ -21,11 +21,8 @@ fn add_term(
     }
 }
 
-fn successor(r: usize, exterior: &[i32]) -> Vec<BigInt> {
+fn homogeneous_terms(exterior: &[i32]) -> Vec<(usize, usize, i32)> {
     let interior_degree = exterior.len() - 1;
-    let mut polynomial = vec![BigInt::ZERO; r + interior_degree + 1];
-    let numerator_power = 2 * r + interior_degree + 2;
-    let denominator_power = 2 * r + 2 * interior_degree + 4;
     let mut core_terms = Vec::new();
     for (power, &coefficient) in exterior.iter().enumerate() {
         if coefficient == 0 {
@@ -43,7 +40,15 @@ fn successor(r: usize, exterior: &[i32]) -> Vec<BigInt> {
             }
         }
     }
-    for (degree, x_degree, coefficient) in core_terms {
+    core_terms
+}
+
+fn successor(r: usize, exterior: &[i32]) -> Vec<BigInt> {
+    let interior_degree = exterior.len() - 1;
+    let mut polynomial = vec![BigInt::ZERO; r + interior_degree + 1];
+    let numerator_power = 2 * r + interior_degree + 2;
+    let denominator_power = 2 * r + 2 * interior_degree + 4;
+    for (degree, x_degree, coefficient) in homogeneous_terms(exterior) {
         add_term(
             &mut polynomial,
             r,
@@ -70,6 +75,37 @@ fn successor(r: usize, exterior: &[i32]) -> Vec<BigInt> {
             degree + 1,
             x_degree + 1,
             -2 * coefficient,
+        );
+    }
+    primitive(polynomial)
+}
+
+fn three_double_row(r: usize) -> Vec<BigInt> {
+    let mut polynomial = vec![BigInt::ZERO; r + 5];
+    let numerator_power = 2 * r + 7;
+    let denominator_power = 2 * r + 14;
+    for (degree, x_degree, coefficient) in homogeneous_terms(&[1, 0, -27, 0, 54]) {
+        for (u_shift, x_shift, weight) in [(0, 0, 1), (2, 0, 1), (1, 1, -2)] {
+            add_term(
+                &mut polynomial,
+                r,
+                numerator_power,
+                denominator_power,
+                degree + u_shift,
+                x_degree + x_shift,
+                coefficient * weight,
+            );
+        }
+    }
+    for (degree, x_degree, coefficient) in homogeneous_terms(&[0, 8, 0, -54, 0, 54]) {
+        add_term(
+            &mut polynomial,
+            r,
+            numerator_power,
+            denominator_power,
+            degree + 1,
+            x_degree,
+            coefficient,
         );
     }
     primitive(polynomial)
@@ -241,5 +277,46 @@ pub fn verify_triple(end: usize) {
     println!(
         "Starting profiles with one triple part, sizes 4 through {end}, {} comparisons and {divisions} signed remainder divisions",
         2 * (end - 3)
+    );
+}
+
+pub fn verify_two_doubles(end: usize) {
+    assert!(end >= 5);
+    let table = recurrence_table(13);
+    for size in 5..13 {
+        let starting = [vec![1; size - 4], vec![2, 2]].concat();
+        let next_three_two = [vec![1; size - 4], vec![2, 3]].concat();
+        let next_three_doubles = [vec![1; size - 5], vec![2, 2, 2]].concat();
+        assert_eq!(
+            transform_with_endpoints(&table[&starting], size),
+            successor(size - 4, MARKED_TWO_TWO),
+            "two double parts at d={size}"
+        );
+        assert_eq!(
+            transform_with_endpoints(&table[&next_three_two], size + 1),
+            successor(size - 4, MARKED_THREE_TWO),
+            "a triple and a double part at d={size}"
+        );
+        assert_eq!(
+            transform_with_endpoints(&table[&next_three_doubles], size + 1),
+            three_double_row(size - 5),
+            "three double parts at d={size}"
+        );
+    }
+    println!("24 primitive rows match the direct cut–join–flip recurrence");
+    let mut divisions = 0;
+    for size in 5..=end {
+        let starting = successor(size - 4, MARKED_TWO_TWO);
+        for next in [
+            successor(size - 4, MARKED_THREE_TWO),
+            three_double_row(size - 5),
+        ] {
+            divisions += check_comparison(&starting, &next);
+        }
+    }
+    assert_eq!(divisions, (end - 2) * (end - 1) - 6);
+    println!(
+        "Starting profiles with two double parts, sizes 5 through {end}, {} comparisons and {divisions} signed remainder divisions",
+        2 * (end - 4)
     );
 }

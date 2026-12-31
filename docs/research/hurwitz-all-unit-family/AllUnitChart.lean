@@ -65,6 +65,24 @@ theorem three_two_cylinder (y : ℝ) :
       y*(y^2-1)*(3*y^2-1)/8 := by
   ring
 
+/-- With only unit background times, the chart determinant splits into
+the factor from the residue substitution and a power of the chart scale. -/
+theorem unit_background_jacobian (x u : ℝ) :
+    (1+u^2-2*x*u)^2 + (1-x^2)*u^2*(1-u^2) =
+      (1-x*u)*(1+3*u^2-3*x*u-x*u^3) := by
+  ring
+
+/-- Real part and imaginary part divided by the sine in the three
+double-part exterior calculation of Zuo and Luo. -/
+theorem three_double_exterior (y : ℝ) :
+    let s := 1-y^2
+    let r := y^3-3*y*s/4
+    let i := 3*y^2/2-s/8
+    ((y^2-s)*i+2*y*r)/2 = (54*y^4-27*y^2+1)/16 ∧
+    ((y^2-s)*r-2*y*s*i)/2 = (27*y^5-27*y^3+4*y)/8 := by
+  dsimp
+  constructor <;> ring
+
 /-- The first exterior function at zero distinguishes the two normalizations. -/
 theorem three_one_cylinder_zero_control :
     (((5*(0 : ℝ)^3-3*0)/2)*0 - (3*0^2-1)/2)/8 = 1/16 ∧
@@ -80,5 +98,7 @@ end HurwitzAllGenus
 #print axioms HurwitzAllGenus.two_two_cylinder
 #print axioms HurwitzAllGenus.four_one_cylinder
 #print axioms HurwitzAllGenus.three_two_cylinder
+#print axioms HurwitzAllGenus.unit_background_jacobian
+#print axioms HurwitzAllGenus.three_double_exterior
 #print axioms HurwitzAllGenus.three_one_cylinder_zero_control
 #print axioms HurwitzAllGenus.two_marked_double_successor_numerator
