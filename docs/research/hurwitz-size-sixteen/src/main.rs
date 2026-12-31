@@ -704,6 +704,33 @@ const SIZE_SEVENTEEN: FiniteComparison = FiniteComparison {
     ],
 };
 
+const SIZE_EIGHTEEN: FiniteComparison = FiniteComparison {
+    size: 18,
+    genera: 16,
+    transitions: 1212,
+    points: &[
+        (1, 21),
+        (1, 8),
+        (1, 5),
+        (1, 3),
+        (2, 5),
+        (2, 3),
+        (5, 6),
+        (1, 1),
+        (5, 3),
+        (2, 1),
+        (3, 1),
+        (4, 1),
+        (6, 1),
+        (7, 1),
+        (15, 1),
+    ],
+    signs: [
+        &[-1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1],
+        &[1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1],
+    ],
+};
+
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -720,9 +747,14 @@ fn main() {
             );
             return;
         }
-        Some("early-size-seventeen") => {
+        Some(command @ ("early-size-seventeen" | "early-size-eighteen")) => {
+            let comparison = if command == "early-size-seventeen" {
+                SIZE_SEVENTEEN
+            } else {
+                SIZE_EIGHTEEN
+            };
             let (first, end, workers) = match &args[2..] {
-                [] => (0, SIZE_SEVENTEEN.genera, 4),
+                [] => (0, comparison.genera, 4),
                 [first, end, workers] => (
                     first.parse().unwrap(),
                     end.parse().unwrap(),
@@ -730,7 +762,7 @@ fn main() {
                 ),
                 _ => panic!("expected first genus, exclusive upper genus, and worker count"),
             };
-            check_early(SIZE_SEVENTEEN, first, end, workers);
+            check_early(comparison, first, end, workers);
             return;
         }
         Some("check-division") => {
@@ -741,7 +773,7 @@ fn main() {
             check_packing();
             check_division();
         }
-        Some(_) => panic!("expected early, early-size-seventeen, check or check-division"),
+        Some(_) => panic!("expected a finite replay, check or check-division"),
     }
     let start = std::time::Instant::now();
     let factors = (0..=MAX_SIZE).map(jack_factors).collect::<Vec<_>>();
