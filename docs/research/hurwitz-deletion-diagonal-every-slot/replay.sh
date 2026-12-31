@@ -18,15 +18,16 @@ done
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/hurwitz-deletion-diagonal-every-slot.XXXXXX")
 trap 'rm -rf -- "$work_dir"' EXIT
 (cd "$topic_root" && LC_ALL=C shasum -a 256 -c "$src_dir/predecessors.sha256")
-cp "$target" "$topic_root/docs/research/hurwitz-deletion-diagonal/DeletedSetDiagonals.lean" "$src_dir/SlotDerivative.lean" "$src_dir/AllSlotObstruction.lean" "$work_dir/"
+cp "$target" "$topic_root/docs/research/hurwitz-deletion-diagonal/DeletedSetDiagonals.lean" \
+  "$src_dir/SlotDerivative.lean" "$src_dir/AllSlotObstruction.lean" "$src_dir/PencilThreshold.lean" "$work_dir/"
 cd "$env_dir"
 export LEAN_PATH="$work_dir"
 lake env lean --version
-for module in Target DeletedSetDiagonals SlotDerivative AllSlotObstruction
+for module in Target DeletedSetDiagonals SlotDerivative AllSlotObstruction PencilThreshold
 do
   lake env lean -DwarningAsError=true --root="$work_dir" \
     -o "$work_dir/$module.olean" "$work_dir/$module.lean"
 done
-lake env leanchecker AllSlotObstruction
-rustc -Dwarnings -C overflow-checks=yes --edition=2021 "$src_dir/TripleSlotControl.rs" -o "$work_dir/triple-control"
-"$work_dir/triple-control"
+lake env leanchecker PencilThreshold
+rustc -Dwarnings -C overflow-checks=yes --edition=2021 "$src_dir/DiagonalControl.rs" -o "$work_dir/diagonal-control"
+"$work_dir/diagonal-control"

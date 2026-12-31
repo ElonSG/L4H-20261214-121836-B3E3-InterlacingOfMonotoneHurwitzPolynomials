@@ -13,9 +13,10 @@ private theorem slot_eval_real (d s : ℕ) (x : ℝ) :
 
 /-- For every admissible size and at least two slots, a signed
 combination of adjacent deleted diagonals has a nonreal root. -/
-theorem all_slot_adjacent_deleted_pencil_obstruction {d s : ℕ} (hd : 6 ≤ d) (hs : 2 ≤ s) :
+theorem all_slot_adjacent_deleted_pencil_monic {d s : ℕ} (hd : 6 ≤ d) (hs : 2 ≤ s) :
     ∃ a b : ℝ, ∃ z : ℂ, z.im ≠ 0 ∧
-      (C (a : ℂ) * slotDiagonal d s + C (b : ℂ) * slotDiagonal (d+1) s).eval z = 0 := by
+      let P := C (a : ℂ) * slotDiagonal d s + C (b : ℂ) * slotDiagonal (d+1) s
+      P.coeff s = 1 ∧ P.eval z = 0 := by
   let c := (d : ℝ)*(d-1)*(d+2)/(d+3)
   let nd := Nat.choose (2*d) d
   let ne := Nat.choose (2*(d+1)) (d+1)
@@ -66,8 +67,15 @@ theorem all_slot_adjacent_deleted_pencil_obstruction {d s : ℕ} (hd : 6 ≤ d) 
   have obstruct := slot_pencil_obstruction_upwards base (fun j _ => hdeg j) s hs
   push Not at obstruct
   obtain ⟨z, hz, hi⟩ := obstruct
-  exact ⟨z,hi,hz⟩
+  exact ⟨z,hi,ht s,hz⟩
+
+theorem all_slot_adjacent_deleted_pencil_obstruction {d s : ℕ} (hd : 6 ≤ d) (hs : 2 ≤ s) :
+    ∃ a b : ℝ, ∃ z : ℂ, z.im ≠ 0 ∧
+      (C (a : ℂ) * slotDiagonal d s + C (b : ℂ) * slotDiagonal (d+1) s).eval z = 0 := by
+  obtain ⟨a, b, z, hi, _, hz⟩ := all_slot_adjacent_deleted_pencil_monic hd hs
+  exact ⟨a, b, z, hi, hz⟩
 
 end HurwitzAllGenus
 
 #print axioms HurwitzAllGenus.all_slot_adjacent_deleted_pencil_obstruction
+#print axioms HurwitzAllGenus.all_slot_adjacent_deleted_pencil_monic
