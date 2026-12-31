@@ -122,12 +122,16 @@ fn main() {
         [family] if family == "single-triple" => two_marked_cycles::verify_triple(128),
         [family] if family == "two-doubles" => two_marked_cycles::verify_two_doubles(128),
         [family] if family == "excess-three" => two_marked_cycles::excess_three::verify(128),
+        [family] if family == "excess-four" => two_marked_cycles::excess_three::verify_excess_four(128),
         [end] => verify_all_units(end.parse().unwrap()),
         [family, end] if family == "single-double" => {
             two_marked_cycles::verify(end.parse().unwrap())
         }
         [family, end] if family == "single-triple" => {
             two_marked_cycles::verify_triple(end.parse().unwrap())
+        }
+        [family, end] if family == "excess-four" => {
+            two_marked_cycles::excess_three::verify_excess_four(end.parse().unwrap())
         }
         [family, end] if family == "excess-three" => {
             two_marked_cycles::excess_three::verify(end.parse().unwrap())

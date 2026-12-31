@@ -1,5 +1,7 @@
+mod second_order;
 use super::{check_comparison, choose, primitive, recurrence_table, transform_with_endpoints};
 use num_bigint::BigInt;
+pub use second_order::verify_excess_four;
 use std::collections::BTreeMap;
 
 type Terms = BTreeMap<(usize, usize), i64>;
@@ -85,6 +87,7 @@ fn exterior(marks: [usize; 3]) -> (Vec<i64>, Vec<i64>) {
             3 => (&[-1, 0, 3], &[0, 2]),
             4 => (&[0, -12, 0, 20], &[-3, 0, 15]),
             5 => (&[3, 0, -30, 0, 35], &[0, -12, 0, 28]),
+            6 => (&[0, 30, 0, -140, 0, 126], &[5, 0, -70, 0, 105]),
             _ => panic!("unsupported exterior length {part}"),
         };
         product = multiply_exterior(&product, factors);
