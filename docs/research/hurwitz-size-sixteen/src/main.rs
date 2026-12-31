@@ -238,9 +238,9 @@ impl SourceTerms {
     }
 }
 
-fn make_wide_table(genera: usize) -> BigRecurrence {
+fn make_wide_table(max_size: usize, genera: usize) -> BigRecurrence {
     let mut table = BigRecurrence::new();
-    for size in 1..=MAX_SIZE {
+    for size in 1..=max_size {
         let mut shapes = profiles(size, 1);
         shapes.sort_by_key(Vec::len);
         let plans = shapes
@@ -627,7 +627,7 @@ fn reduced_jack(mut numerator: Wide, factors: &[JackFactor]) -> (Wide, Vec<JackF
     (numerator, remaining)
 }
 
-fn root_points() -> [(i128, i128); 13] {
+const fn root_points() -> [(i128, i128); 13] {
     [
         (1, 25),
         (1, 10),
@@ -661,6 +661,49 @@ const SIGNS: [(usize, [i128; 13]); 2] = [
     (17, [-1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1]),
 ];
 
+#[derive(Clone, Copy)]
+struct FiniteComparison {
+    size: usize,
+    genera: usize,
+    transitions: usize,
+    points: &'static [(i128, i128)],
+    signs: [&'static [i128]; 2],
+}
+
+const SIZE_SIXTEEN: FiniteComparison = FiniteComparison {
+    size: 16,
+    genera: EARLY_GENERA,
+    transitions: 684,
+    points: &root_points(),
+    signs: [&SIGNS[0].1, &SIGNS[1].1],
+};
+
+const SIZE_SEVENTEEN: FiniteComparison = FiniteComparison {
+    size: 17,
+    genera: 16,
+    transitions: 915,
+    points: &[
+        (1, 16),
+        (1, 8),
+        (1, 4),
+        (1, 3),
+        (1, 2),
+        (2, 3),
+        (1, 1),
+        (3, 2),
+        (2, 1),
+        (8, 3),
+        (3, 1),
+        (11, 2),
+        (6, 1),
+        (14, 1),
+    ],
+    signs: [
+        &[-1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1],
+        &[-1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1],
+    ],
+};
+
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -670,10 +713,15 @@ fn main() {
         }
         Some("early") => {
             check_early(
+                SIZE_SIXTEEN,
                 args[2].parse().unwrap(),
                 args[3].parse().unwrap(),
                 args[4].parse().unwrap(),
             );
+            return;
+        }
+        Some("early-size-seventeen") => {
+            check_early(SIZE_SEVENTEEN, 0, SIZE_SEVENTEEN.genera, 4);
             return;
         }
         Some("check-division") => {
@@ -684,7 +732,7 @@ fn main() {
             check_packing();
             check_division();
         }
-        Some(_) => panic!("expected early or check"),
+        Some(_) => panic!("expected early, early-size-seventeen, check or check-division"),
     }
     let start = std::time::Instant::now();
     let factors = (0..=MAX_SIZE).map(jack_factors).collect::<Vec<_>>();
@@ -693,7 +741,7 @@ fn main() {
         .map(|row| jack_denominator(row))
         .collect::<Vec<_>>();
     let degree = denominators[MAX_SIZE].0.last_key_value().unwrap().0 .0;
-    let table = make_wide_table(degree - MAX_SIZE + 2);
+    let table = make_wide_table(MAX_SIZE, degree - MAX_SIZE + 2);
     println!(
         "source recurrence table through G={}, elapsed {:?}",
         degree - MAX_SIZE + 1,
@@ -788,7 +836,7 @@ fn main() {
         coefficients.iter().chain(&evaluations).max(),
         start.elapsed()
     );
-    check_early_table(&table, 0, EARLY_GENERA, 2, start);
+    check_early_table(&table, SIZE_SIXTEEN, 0, EARLY_GENERA, 2, start);
 }
 
 impl Wide {
@@ -975,7 +1023,11 @@ fn check_packing() {
         );
     }
 }
-fn evaluate_genus(table: &BigRecurrence, genus: usize) -> (usize, usize) {
+fn evaluate_genus(
+    table: &BigRecurrence,
+    comparison: FiniteComparison,
+    genus: usize,
+) -> (usize, usize) {
     const STEPS: i128 = 32;
     let mesh = (-8_i32..=5)
         .flat_map(|power| {
@@ -989,7 +1041,7 @@ fn evaluate_genus(table: &BigRecurrence, genus: usize) -> (usize, usize) {
         })
         .collect::<Vec<_>>();
     assert!(mesh.windows(2).all(|w| w[0].0 * w[1].1 < w[1].0 * w[0].1));
-    let rows = |size, signs: [i128; 13]| {
+    let rows = |size, signs: &[i128]| {
         profiles(size, 1)
             .into_iter()
             .map(|profile| {
@@ -998,10 +1050,11 @@ fn evaluate_genus(table: &BigRecurrence, genus: usize) -> (usize, usize) {
                     gamma.iter().all(Wide::positive),
                     "coefficients at {profile:?} for G={genus}"
                 );
-                let bracketed = root_points()
-                    .into_iter()
+                let bracketed = comparison
+                    .points
+                    .iter()
                     .zip(signs)
-                    .all(|((a, b), sign)| signed_eval(&gamma, a, b, sign).positive());
+                    .all(|(&(a, b), &sign)| signed_eval(&gamma, a, b, sign).positive());
                 let evaluations = mesh
                     .iter()
                     .map(|&(a, b)| {
@@ -1024,8 +1077,8 @@ fn evaluate_genus(table: &BigRecurrence, genus: usize) -> (usize, usize) {
             })
             .collect::<BTreeMap<_, _>>()
     };
-    let starting = rows(16, SIGNS[0].1);
-    let successors = rows(17, SIGNS[1].1);
+    let starting = rows(comparison.size, comparison.signs[0]);
+    let successors = rows(comparison.size + 1, comparison.signs[1]);
     let mut bracketed = 0;
     let mut residuals = 0;
     for (profile, (f, bracketed_f, eval_f)) in starting {
@@ -1038,7 +1091,10 @@ fn evaluate_genus(table: &BigRecurrence, genus: usize) -> (usize, usize) {
             child.sort_unstable();
             let (h, bracketed_h, eval_h) = &successors[&child];
             let adaptive = || {
-                let mut expected = SIGNS[0].1.into_iter().zip(SIGNS[1].1);
+                let mut expected = comparison.signs[0]
+                    .iter()
+                    .copied()
+                    .zip(comparison.signs[1].iter().copied());
                 let mut next = expected.next();
                 for (&a, &b) in eval_f.iter().zip(eval_h) {
                     if Some((a, b)) == next {
@@ -1058,24 +1114,32 @@ fn evaluate_genus(table: &BigRecurrence, genus: usize) -> (usize, usize) {
             }
         }
     }
-    assert_eq!(bracketed + residuals, 684);
+    assert_eq!(bracketed + residuals, comparison.transitions);
     (bracketed, residuals)
 }
 
-fn check_early(first: usize, end: usize, parallelism: usize) {
-    assert!(first < end && end <= EARLY_GENERA && parallelism > 0);
+fn check_early(comparison: FiniteComparison, first: usize, end: usize, parallelism: usize) {
+    assert!(first < end && end <= comparison.genera && parallelism > 0);
+    assert_eq!(comparison.signs[0].len(), comparison.points.len());
+    assert_eq!(comparison.signs[1].len(), comparison.points.len());
+    assert!(comparison.points.iter().all(|&(a, b)| a > 0 && b > 0));
+    assert!(comparison
+        .points
+        .windows(2)
+        .all(|w| w[0].0 * w[1].1 < w[1].0 * w[0].1));
     let start = std::time::Instant::now();
-    let table = make_wide_table(end);
+    let table = make_wide_table(comparison.size + 1, end);
     println!(
         "source recurrence through G={}, elapsed {:?}",
         end - 1,
         start.elapsed()
     );
-    check_early_table(&table, first, end, parallelism, start);
+    check_early_table(&table, comparison, first, end, parallelism, start);
 }
 
 fn check_early_table(
     table: &BigRecurrence,
+    comparison: FiniteComparison,
     first: usize,
     end: usize,
     parallelism: usize,
@@ -1088,7 +1152,7 @@ fn check_early_table(
                     (first + worker..end)
                         .step_by(parallelism)
                         .map(|genus| {
-                            let (bracketed, residuals) = evaluate_genus(table, genus);
+                            let (bracketed, residuals) = evaluate_genus(table, comparison, genus);
                             println!(
                                 "G={genus}, {bracketed} brackets and {residuals} residual chains, elapsed {:?}",
                                 start.elapsed()
@@ -1103,7 +1167,7 @@ fn check_early_table(
             .map(|job| job.join().unwrap())
             .sum::<usize>()
     });
-    assert_eq!(completed, 684 * (end - first));
+    assert_eq!(completed, comparison.transitions * (end - first));
     println!(
         "{completed} comparisons for doubled genus {first} through {}",
         end - 1
