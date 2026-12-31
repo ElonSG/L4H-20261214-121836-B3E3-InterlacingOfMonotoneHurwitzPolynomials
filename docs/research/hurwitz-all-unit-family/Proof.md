@@ -87,5 +87,6 @@ Use `excess-three` for the [three types of excess three](ExcessThree.md).
 
 Use `excess-four` for the [five types of excess four](ExcessFour.md).
 Use `excess-five` for the [seven types of excess five](ExcessFive.md).
+Use `excess-six` for the [eleven types of excess six](ExcessSix.md).
 
 [Residue determinant for arbitrary background lengths](BackgroundDeterminant.md)

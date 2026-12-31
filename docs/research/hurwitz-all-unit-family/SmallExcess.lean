@@ -201,9 +201,12 @@ private theorem excessFive_finite_check :
       excessFiveRepresentatives.any (fun q => decide (p.Perm q))) = true := by
   decide
 
-theorem classify_profile_excess_five (p : List ℕ)
-    (hp : ∀ a ∈ p, 0 < a) (bound : profileExcess p ≤ 5) :
-    ∃ q ∈ excessFiveRepresentatives, (p.filter (· != 1)).Perm q := by
+private theorem classify_profile_bounded (budget : ℕ) (p : List ℕ)
+    (hp : ∀ a ∈ p, 0 < a) (bound : profileExcess p ≤ budget)
+    (representatives : List (List ℕ))
+    (verified : (boundedNonunits budget budget).all (fun p =>
+      representatives.any (fun q => decide (p.Perm q))) = true) :
+    ∃ q ∈ representatives, (p.filter (· != 1)).Perm q := by
   let nonunits := p.filter (· != 1)
   have hparts : ∀ a ∈ nonunits, 2 ≤ a := by
     intro a ha
@@ -211,14 +214,34 @@ theorem classify_profile_excess_five (p : List ℕ)
     have hpos := hp a hin
     have hne : a ≠ 1 := by simpa using hone
     omega
-  have hbudget : profileExcess nonunits ≤ 5 := by
+  have hbudget : profileExcess nonunits ≤ budget := by
     rw [← profileExcess_remove_units p]
     exact bound
   have hlength := (nonunits_length_le_excess nonunits hparts).trans hbudget
-  have henum := boundedNonunits_complete 5 5 nonunits hlength hparts hbudget
-  have hcheck := List.all_eq_true.mp excessFive_finite_check nonunits henum
+  have henum := boundedNonunits_complete budget budget nonunits hlength hparts hbudget
+  have hcheck := List.all_eq_true.mp verified nonunits henum
   obtain ⟨q, hq, hperm⟩ := List.any_eq_true.mp hcheck
   exact ⟨q, hq, of_decide_eq_true hperm⟩
+
+theorem classify_profile_excess_five (p : List ℕ)
+    (hp : ∀ a ∈ p, 0 < a) (bound : profileExcess p ≤ 5) :
+    ∃ q ∈ excessFiveRepresentatives, (p.filter (· != 1)).Perm q :=
+  classify_profile_bounded 5 p hp bound excessFiveRepresentatives excessFive_finite_check
+
+def excessSixRepresentatives : List (List ℕ) :=
+  excessFiveRepresentatives ++
+    [[7],[2,6],[3,5],[2,2,5],[4,4],[2,3,4],[2,2,2,4],[3,3,3],
+      [2,2,3,3],[2,2,2,2,3],[2,2,2,2,2,2]]
+
+private theorem excessSix_finite_check :
+    (boundedNonunits 6 6).all (fun p =>
+      excessSixRepresentatives.any (fun q => decide (p.Perm q))) = true := by
+  decide
+
+theorem classify_profile_excess_six (p : List ℕ)
+    (hp : ∀ a ∈ p, 0 < a) (bound : profileExcess p ≤ 6) :
+    ∃ q ∈ excessSixRepresentatives, (p.filter (· != 1)).Perm q :=
+  classify_profile_bounded 6 p hp bound excessSixRepresentatives excessSix_finite_check
 
 end HurwitzAllGenus
 
@@ -226,3 +249,4 @@ end HurwitzAllGenus
 #print axioms HurwitzAllGenus.classify_profile_excess_three
 #print axioms HurwitzAllGenus.classify_profile_excess_four
 #print axioms HurwitzAllGenus.classify_profile_excess_five
+#print axioms HurwitzAllGenus.classify_profile_excess_six

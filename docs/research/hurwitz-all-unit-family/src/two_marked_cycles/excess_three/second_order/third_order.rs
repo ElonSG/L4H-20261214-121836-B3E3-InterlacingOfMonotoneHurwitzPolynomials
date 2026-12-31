@@ -6,7 +6,7 @@ use crate::dyadic;
 use num_bigint::BigInt;
 use std::collections::{BTreeMap, BTreeSet};
 
-const ORDER: usize = 3;
+const ORDER: usize = 4;
 
 struct Series([Polynomial; ORDER + 1]);
 
@@ -323,4 +323,98 @@ pub fn verify_excess_five(end: usize) {
     assert_eq!(comparisons, 19 * (end - 10));
     assert_eq!(divisions, 19 * 9);
     println!("Starting profiles of excess five, sizes 11 through {end}, {comparisons} dyadic comparisons, elapsed {:?}", started.elapsed());
+}
+
+pub fn verify_excess_six(end: usize) {
+    assert!(end >= 13);
+    let chart = Chart::compute();
+    let recurrence = recurrence_table(15);
+    let cases = recurrence
+        .keys()
+        .filter(|p| p.iter().sum::<usize>() == 13 && p.len() == 7)
+        .map(|old| {
+            let mut lengths = old.clone();
+            lengths.dedup();
+            let next = lengths
+                .into_iter()
+                .map(|length| {
+                    let mut next = old.clone();
+                    let changed = next.iter().position(|&part| part == length).unwrap();
+                    next[changed] += 1;
+                    next.sort_unstable();
+                    next
+                })
+                .collect::<Vec<_>>();
+            (old.clone(), next)
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(cases.len(), 11);
+    assert_eq!(cases.iter().map(|(_, next)| next.len()).sum::<usize>(), 30);
+    let row = |profile: &[usize], size: usize| {
+        let marks = profile.iter().rev().take(3).copied().collect::<Vec<_>>();
+        let marks: [usize; 3] = marks.try_into().unwrap();
+        let mut doubles = 0;
+        for &background in profile.iter().rev().skip(3) {
+            assert!(background <= 2);
+            doubles += usize::from(background == 2);
+        }
+        let units = size - marks.iter().sum::<usize>() - 2 * doubles;
+        match doubles {
+            0 | 1 => marked_row(marks, units, doubles == 1),
+            2 => super::double_background_row(marks, units, 2),
+            3 | 4 => chart.row(marks, units, doubles),
+            _ => unreachable!(),
+        }
+    };
+    let mut controls = BTreeSet::new();
+    for (old, next) in &cases {
+        for profile in std::iter::once(old).chain(next) {
+            for add_units in 0..=15 - profile.iter().sum::<usize>() {
+                let extended = [vec![1; add_units], profile.clone()].concat();
+                if !controls.insert(extended.clone()) {
+                    continue;
+                }
+                let size = extended.iter().sum();
+                let direct = transform_with_endpoints(&recurrence[&extended], size);
+                assert_eq!(row(&extended, size), direct, "row for {extended:?}");
+                if extended.as_slice() == [2; 7] {
+                    println!("Seven doubles at size 14, primitive row: {direct:?}");
+                }
+            }
+        }
+    }
+    println!(
+        "Verified {} distinct primitive rows against the direct recurrence",
+        controls.len()
+    );
+    let mut intervals = cases
+        .iter()
+        .map(|(profile, _)| dyadic::initial_brackets(&row(profile, 13)))
+        .collect::<Vec<_>>();
+    let mut comparisons = 0;
+    let start = std::time::Instant::now();
+    for size in 13..=end {
+        for ((old, successors), brackets) in cases.iter().zip(&mut intervals) {
+            let old_row = row(old, size);
+            let next_rows = successors
+                .iter()
+                .map(|profile| row(profile, size + 1))
+                .chain([row(old, size + 1)])
+                .collect::<Vec<_>>();
+            *brackets = dyadic::sign_brackets(
+                &old_row,
+                brackets,
+                &next_rows.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+            );
+            comparisons += successors.len();
+        }
+        if size % 16 == 0 {
+            println!("Through starting size {size}, {comparisons} comparisons");
+        }
+    }
+    assert_eq!(comparisons, 30 * (end - 12));
+    println!(
+        "Verified {comparisons} comparisons for excess six at sizes 13 through {end}, elapsed {:?}",
+        start.elapsed()
+    );
 }

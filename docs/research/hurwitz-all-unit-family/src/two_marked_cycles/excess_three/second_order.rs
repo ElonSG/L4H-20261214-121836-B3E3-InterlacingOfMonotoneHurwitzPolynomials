@@ -4,7 +4,7 @@ use super::{
     transform_with_endpoints, with_units, Polynomial,
 };
 use num_bigint::BigInt;
-pub use third_order::verify_excess_five;
+pub use third_order::{verify_excess_five, verify_excess_six};
 
 struct Taylor([Polynomial; 3]);
 
