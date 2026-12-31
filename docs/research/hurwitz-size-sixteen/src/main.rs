@@ -706,7 +706,7 @@ const SIZE_SEVENTEEN: FiniteComparison = FiniteComparison {
 
 const SIZE_EIGHTEEN: FiniteComparison = FiniteComparison {
     size: 18,
-    genera: 33,
+    genera: 65,
     transitions: 1212,
     points: &[
         (1, 21),
