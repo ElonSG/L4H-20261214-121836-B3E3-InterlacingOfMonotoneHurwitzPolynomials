@@ -21,17 +21,28 @@ fn add_term(
     }
 }
 
-fn successor(r: usize, exterior_x2: i32) -> Vec<BigInt> {
-    let mut polynomial = vec![BigInt::ZERO; r + 3];
-    let numerator_power = 2 * r + 4;
-    let denominator_power = 2 * r + 8;
-    let core_terms = [
-        (0, 2, exterior_x2),
-        (1, 1, 2 * (1 - exterior_x2)),
-        (2, 0, exterior_x2),
-        (0, 0, -1),
-        (2, 2, -1),
-    ];
+fn successor(r: usize, exterior: &[i32]) -> Vec<BigInt> {
+    let interior_degree = exterior.len() - 1;
+    let mut polynomial = vec![BigInt::ZERO; r + interior_degree + 1];
+    let numerator_power = 2 * r + interior_degree + 2;
+    let denominator_power = 2 * r + 2 * interior_degree + 4;
+    let mut core_terms = Vec::new();
+    for (power, &coefficient) in exterior.iter().enumerate() {
+        if coefficient == 0 {
+            continue;
+        }
+        for i in 0..=power {
+            for j in 0..=interior_degree - power {
+                let magnitude = choose(power, i) * choose(interior_degree - power, j);
+                let weight = coefficient * i32::try_from(magnitude).unwrap();
+                core_terms.push((
+                    i + j,
+                    power - i + j,
+                    if (i + j) % 2 == 0 { weight } else { -weight },
+                ));
+            }
+        }
+    }
     for (degree, x_degree, coefficient) in core_terms {
         add_term(
             &mut polynomial,
@@ -63,6 +74,11 @@ fn successor(r: usize, exterior_x2: i32) -> Vec<BigInt> {
     }
     primitive(polynomial)
 }
+
+const MARKED_THREE_ONE: &[i32] = &[-1, 0, 5];
+const MARKED_TWO_TWO: &[i32] = &[-1, 0, 9];
+const MARKED_FOUR_ONE: &[i32] = &[0, -3, 0, 7];
+const MARKED_THREE_TWO: &[i32] = &[0, -1, 0, 3];
 
 fn recurrence_table(maximum: usize) -> std::collections::BTreeMap<Vec<usize>, Vec<BigInt>> {
     let mut table = std::collections::BTreeMap::<Vec<usize>, Vec<BigInt>>::new();
@@ -162,12 +178,12 @@ fn compare_source() {
         assert_eq!(transform_with_endpoints(&table[&old], d), row(d - 2));
         assert_eq!(
             transform_with_endpoints(&table[&first], d + 1),
-            successor(d - 3, 9),
+            successor(d - 3, MARKED_TWO_TWO),
             "two double parts at d={d}"
         );
         assert_eq!(
             transform_with_endpoints(&table[&second], d + 1),
-            successor(d - 3, 5),
+            successor(d - 3, MARKED_THREE_ONE),
             "one triple part at d={d}"
         );
     }
@@ -180,11 +196,50 @@ pub fn verify(end: usize) {
     let mut divisions = 0;
     for size in 3..=end {
         let starting = row(size - 2);
-        for exterior_factor in [5, 9] {
+        for exterior_factor in [MARKED_THREE_ONE, MARKED_TWO_TWO] {
             let next = successor(size - 3, exterior_factor);
             divisions += check_comparison(&starting, &next);
         }
     }
     assert_eq!(divisions, (end - 2) * (end - 1));
     println!("Starting profiles with one double part, sizes 3 through {end}, {} comparisons and {divisions} signed remainder divisions", 2 * (end - 2));
+}
+
+pub fn verify_triple(end: usize) {
+    assert!(end >= 4);
+    let table = recurrence_table(13);
+    for size in 4..13 {
+        let starting = [vec![1; size - 3], vec![3]].concat();
+        let next_four = [vec![1; size - 3], vec![4]].concat();
+        let next_three_two = [vec![1; size - 4], vec![2, 3]].concat();
+        assert_eq!(
+            transform_with_endpoints(&table[&starting], size),
+            successor(size - 4, MARKED_THREE_ONE),
+            "one triple part at d={size}"
+        );
+        assert_eq!(
+            transform_with_endpoints(&table[&next_four], size + 1),
+            successor(size - 4, MARKED_FOUR_ONE),
+            "one quadruple part at d={size}"
+        );
+        assert_eq!(
+            transform_with_endpoints(&table[&next_three_two], size + 1),
+            successor(size - 4, MARKED_THREE_TWO),
+            "a triple and a double part at d={size}"
+        );
+    }
+    println!("27 primitive rows match the direct cut–join–flip recurrence");
+    let mut divisions = 0;
+    for size in 4..=end {
+        let starting = successor(size - 4, MARKED_THREE_ONE);
+        for exterior in [MARKED_FOUR_ONE, MARKED_THREE_TWO] {
+            let next = successor(size - 4, exterior);
+            divisions += check_comparison(&starting, &next);
+        }
+    }
+    assert_eq!(divisions, (end - 2) * (end - 1) - 2);
+    println!(
+        "Starting profiles with one triple part, sizes 4 through {end}, {} comparisons and {divisions} signed remainder divisions",
+        2 * (end - 3)
+    );
 }

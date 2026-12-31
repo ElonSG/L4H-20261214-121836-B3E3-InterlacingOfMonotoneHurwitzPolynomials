@@ -80,3 +80,4 @@ is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The same entry point with the argument `single-double` verifies
 the [single-double-part family](OneDouble.md).
+Use `single-triple` for the [single-triple-part family](OneTriple.md).

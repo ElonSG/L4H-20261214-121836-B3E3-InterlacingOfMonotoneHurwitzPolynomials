@@ -1,6 +1,6 @@
 use num_bigint::{BigInt, Sign};
 
-mod single_double;
+mod two_marked_cycles;
 
 fn choose(n: usize, k: usize) -> BigInt {
     let k = k.min(n - k);
@@ -118,9 +118,17 @@ fn main() {
     let arguments = std::env::args().skip(1).collect::<Vec<_>>();
     match arguments.as_slice() {
         [] => verify_all_units(192),
-        [family] if family == "single-double" => single_double::verify(128),
+        [family] if family == "single-double" => two_marked_cycles::verify(128),
+        [family] if family == "single-triple" => two_marked_cycles::verify_triple(128),
         [end] => verify_all_units(end.parse().unwrap()),
-        [family, end] if family == "single-double" => single_double::verify(end.parse().unwrap()),
-        _ => panic!("expected an all-unit cutoff or single-double with an optional cutoff"),
+        [family, end] if family == "single-double" => {
+            two_marked_cycles::verify(end.parse().unwrap())
+        }
+        [family, end] if family == "single-triple" => {
+            two_marked_cycles::verify_triple(end.parse().unwrap())
+        }
+        _ => panic!(
+            "expected an all-unit cutoff or single-double or single-triple with an optional cutoff"
+        ),
     }
 }

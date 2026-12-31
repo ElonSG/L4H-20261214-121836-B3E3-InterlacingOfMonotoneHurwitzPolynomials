@@ -53,6 +53,18 @@ theorem two_two_cylinder (y : ℝ) :
     (((3*y^2-1)/2)^2 - y^2)/8 = (y^2-1)*(9*y^2-1)/32 := by
   ring
 
+/-- Equation (1) for exterior lengths four and one. -/
+theorem four_one_cylinder (y : ℝ) :
+    (((35*y^4-30*y^2+3)/8)*y - (5*y^3-3*y)/2)/10 =
+      y*(y^2-1)*(7*y^2-3)/16 := by
+  ring
+
+/-- Equation (1) for exterior lengths three and two. -/
+theorem three_two_cylinder (y : ℝ) :
+    (((5*y^3-3*y)/2)*((3*y^2-1)/2) - ((3*y^2-1)/2)*y)/10 =
+      y*(y^2-1)*(3*y^2-1)/8 := by
+  ring
+
 /-- The first exterior function at zero distinguishes the two normalizations. -/
 theorem three_one_cylinder_zero_control :
     (((5*(0 : ℝ)^3-3*0)/2)*0 - (3*0^2-1)/2)/8 = 1/16 ∧
@@ -66,5 +78,7 @@ end HurwitzAllGenus
 #print axioms HurwitzAllGenus.all_unit_uniform_block_identity
 #print axioms HurwitzAllGenus.three_one_cylinder
 #print axioms HurwitzAllGenus.two_two_cylinder
+#print axioms HurwitzAllGenus.four_one_cylinder
+#print axioms HurwitzAllGenus.three_two_cylinder
 #print axioms HurwitzAllGenus.three_one_cylinder_zero_control
 #print axioms HurwitzAllGenus.two_marked_double_successor_numerator
