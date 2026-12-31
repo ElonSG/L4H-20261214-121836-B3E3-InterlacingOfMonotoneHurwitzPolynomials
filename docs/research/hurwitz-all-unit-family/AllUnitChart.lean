@@ -42,9 +42,29 @@ theorem two_marked_double_successor_numerator {x y u c : K}
   rw [← hy]
   ring
 
+/-- Equation (1) for exterior lengths three and one, with the Legendre
+polynomials substituted. -/
+theorem three_one_cylinder (y : ℝ) :
+    (((5*y^3-3*y)/2)*y - (3*y^2-1)/2)/8 = (y^2-1)*(5*y^2-1)/16 := by
+  ring
+
+/-- Equation (1) for the two exterior lengths both equal to two. -/
+theorem two_two_cylinder (y : ℝ) :
+    (((3*y^2-1)/2)^2 - y^2)/8 = (y^2-1)*(9*y^2-1)/32 := by
+  ring
+
+/-- The first exterior function at zero distinguishes the two normalizations. -/
+theorem three_one_cylinder_zero_control :
+    (((5*(0 : ℝ)^3-3*0)/2)*0 - (3*0^2-1)/2)/8 = 1/16 ∧
+    ((0 : ℝ)^2-1)*(5*0^2-1)/32 = 1/32 ∧ (1/16 : ℝ) ≠ 1/32 := by
+  norm_num
+
 end HurwitzAllGenus
 
 #print axioms HurwitzAllGenus.all_unit_rational_parameter
 #print axioms HurwitzAllGenus.all_unit_two_marked_ratio
 #print axioms HurwitzAllGenus.all_unit_uniform_block_identity
+#print axioms HurwitzAllGenus.three_one_cylinder
+#print axioms HurwitzAllGenus.two_two_cylinder
+#print axioms HurwitzAllGenus.three_one_cylinder_zero_control
 #print axioms HurwitzAllGenus.two_marked_double_successor_numerator
