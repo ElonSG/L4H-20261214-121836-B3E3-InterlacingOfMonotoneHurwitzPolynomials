@@ -43,7 +43,9 @@ done
     lake env leanchecker "$module"
   done
 )
-rustc --version
-cargo --version
+# Use a Cargo release that supports lockfile version 4.
+rust_toolchain=1.95.0
+rustup run "$rust_toolchain" rustc --version
+rustup run "$rust_toolchain" cargo --version
 CARGO_TARGET_DIR="$work_dir/cargo-target" RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-Dwarnings" \
-  cargo run --release --locked --manifest-path "$src_dir/Cargo.toml"
+  rustup run "$rust_toolchain" cargo run --release --locked --manifest-path "$src_dir/Cargo.toml"

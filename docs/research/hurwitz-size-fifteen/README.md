@@ -35,6 +35,6 @@ In the original variable the reciprocal quadratics $v^2+xt$ give decreasing lowe
 
 The exact arithmetic checks 22,860 early-genus comparisons, 727 positive Gamma coefficient series and 1,152 signed evaluation tails. The latter checks use the 96 profiles without singleton parts in the two sizes, exact denominator cancellation and the positive-tail induction. The source normalization and completeness of this reduction are in the earlier written arguments. Lean checks the root-order implications of these finite criteria.
 
-Run `./replay.sh` from a topic checkout with Mathlib prepared at `lean/environment`, or set `HURWITZ_LEAN_ENV` to a prepared environment with the same locks. Podoliako v3 reports overlapping finite-genus results. The full all-genus assertion at arbitrary size remains open. [Podoliako v3](https://zenodo.org/records/25540709/files/bt_monotone_hurwitz.pdf)
+Run `./replay.sh` from a topic checkout with Mathlib prepared at `lean/environment`, or set `HURWITZ_LEAN_ENV` to a prepared environment with the same locks. The replay uses the installed Rustup toolchain 1.95.0 for Cargo lockfile version 4. Podoliako v3 reports overlapping finite-genus results. The full all-genus assertion at arbitrary size remains open. [Podoliako v3](https://zenodo.org/records/25540709/files/bt_monotone_hurwitz.pdf)
 
 The original technical contribution is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
