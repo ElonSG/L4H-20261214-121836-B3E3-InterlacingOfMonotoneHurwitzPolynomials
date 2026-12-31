@@ -1,5 +1,6 @@
 use num_bigint::{BigInt, Sign};
 
+mod dyadic;
 mod two_marked_cycles;
 
 fn choose(n: usize, k: usize) -> BigInt {

@@ -40,6 +40,24 @@ All starting profiles retain at least one unit part at every larger size,
 so increasing the size with unit parts preserves the possible nonunit
 profiles of the increments.
 
+At sizes 11 through 128 the dyadic interval verifier checks all
+2,242 comparisons for excess five. Combining the earlier families
+gives $118(26+19)=5310$ comparisons at excess at most five.
+At size 11, the verifier first brackets each old root by a scan
+on a dyadic grid. It bisects each old interval until each required
+successor has the prescribed sign at both ends. It also checks the
+row obtained by adding a unit part and takes its resulting sign
+intervals into the next size. Adding a unit here supplies the next
+starting brackets. It does not enter the count of part increments.
+All signs are evaluated as integers after multiplying by a positive
+power of $2^{32}$. Lean checks the inference from interleaved
+intervals to ordered roots and the transfer of the common endpoint.
+At the first size the ordinary signed remainder chain independently
+passes all 19 comparisons.
+
+Run `./replay.sh excess-five` with Lean 4.35.0 and Rust 1.95.0.
+[Interleaved-interval criterion](AlternatingIntervals.lean)
+
 [Lean profile classification](SmallExcess.lean)
 · [Exact coefficient replay](src/two_marked_cycles/excess_three/second_order/third_order.rs)
 

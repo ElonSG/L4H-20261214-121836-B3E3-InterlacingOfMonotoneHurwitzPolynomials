@@ -2,6 +2,7 @@ use super::{
     check_comparison, exterior, extract, marked_row, recurrence_table, transform_with_endpoints,
     with_units, Polynomial, Profile,
 };
+use crate::dyadic;
 use num_bigint::BigInt;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -283,22 +284,43 @@ pub fn verify_excess_five(end: usize) {
     }
     assert_eq!(controls, 53);
     println!("{controls} primitive rows match the direct cut–join–flip recurrence");
+    let started = std::time::Instant::now();
     let mut results = (0, 0);
+    let mut intervals = starting
+        .iter()
+        .map(|profile| dyadic::initial_brackets(&row(11, profile)))
+        .collect::<Vec<_>>();
     for size in 11..=end {
         let new_rows = successors
             .iter()
             .map(|profile| (profile.nonunits, row(size + 1, profile)))
             .collect::<BTreeMap<_, _>>();
-        for (old, increments) in starting.iter().zip(&targets) {
+        for ((old, increments), brackets) in starting.iter().zip(&targets).zip(&mut intervals) {
             let old_row = row(size, old);
-            for target in increments {
-                results.0 += 1;
-                results.1 += check_comparison(&old_row, &new_rows[target.as_slice()]);
+            let extended = row(size + 1, old);
+            let next = increments
+                .iter()
+                .map(|successor| new_rows[successor.as_slice()].as_slice())
+                .chain([extended.as_slice()])
+                .collect::<Vec<_>>();
+            if size == 11 {
+                for successor in &next[..increments.len()] {
+                    results.1 += check_comparison(&old_row, successor);
+                }
             }
+            *brackets = dyadic::sign_brackets(&old_row, brackets, &next);
+            results.0 += increments.len();
+        }
+        if size % 16 == 0 {
+            println!(
+                "Through starting size {size}, {} comparisons, elapsed {:?}",
+                results.0,
+                started.elapsed()
+            );
         }
     }
     let (comparisons, divisions) = results;
     assert_eq!(comparisons, 19 * (end - 10));
-    assert_eq!(divisions, 19 * ((end - 2) * (end - 1) / 2 - 36));
-    println!("Starting profiles of excess five, sizes 11 through {end}, {comparisons} comparisons and {divisions} signed remainder divisions");
+    assert_eq!(divisions, 19 * 9);
+    println!("Starting profiles of excess five, sizes 11 through {end}, {comparisons} dyadic comparisons, elapsed {:?}", started.elapsed());
 }

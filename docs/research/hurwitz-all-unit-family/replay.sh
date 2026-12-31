@@ -18,7 +18,7 @@ trap 'rm -rf -- "$work_dir"' EXIT
 (cd "$topic_root" && LC_ALL=C shasum -a 256 -c "$src_dir/predecessors.sha256")
 cp "$target" "$src_dir/AllUnitChart.lean" "$src_dir/AllUnitChain.lean" \
   "$src_dir/SmallExcess.lean" "$src_dir/MixedBackground.lean" "$src_dir/SecondOrder.lean" \
-  "$src_dir/ThirdOrder.lean" "$src_dir/BackgroundDeterminant.lean" "$work_dir/"
+  "$src_dir/ThirdOrder.lean" "$src_dir/BackgroundDeterminant.lean" "$src_dir/AlternatingIntervals.lean" "$work_dir/"
 while read -r digest predecessor
 do
   cp "$topic_root/$predecessor" "$work_dir/"
@@ -27,7 +27,7 @@ cd "$env_dir"
 export LEAN_PATH="$work_dir"
 lake env lean --version
 for module in Target OrderedRealRoots MobiusTransfer ThreePartLegendre AllUnitChart \
-  AllUnitChain SmallExcess MixedBackground SecondOrder ThirdOrder BackgroundDeterminant
+  AllUnitChain SmallExcess MixedBackground SecondOrder ThirdOrder BackgroundDeterminant AlternatingIntervals
 do
   lake env lean -DwarningAsError=true --root="$work_dir" \
     -o "$work_dir/$module.olean" "$work_dir/$module.lean"
@@ -39,6 +39,7 @@ lake env leanchecker MixedBackground
 lake env leanchecker SecondOrder
 lake env leanchecker ThirdOrder
 lake env leanchecker BackgroundDeterminant
+lake env leanchecker AlternatingIntervals
 rustup run 1.95.0 rustc -Dwarnings -C overflow-checks=yes --edition=2021 "$src_dir/DeletionControl.rs" -o "$work_dir/deletion-control"
 "$work_dir/deletion-control"
 CARGO_TARGET_DIR="$work_dir/cargo" RUSTFLAGS=-Dwarnings \
