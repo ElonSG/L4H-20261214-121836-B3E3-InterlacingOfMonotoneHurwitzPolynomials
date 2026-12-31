@@ -1,3 +1,4 @@
+pub mod excess_three;
 use super::{check_comparison, choose, primitive, row};
 use num_bigint::BigInt;
 fn add_term(

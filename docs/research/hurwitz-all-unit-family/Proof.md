@@ -82,3 +82,5 @@ The same entry point with the argument `single-double` verifies
 the [single-double-part family](OneDouble.md).
 Use `single-triple` for the [single-triple-part family](OneTriple.md).
 Use `two-doubles` for the [two-double-part family](TwoDoubles.md).
+
+Use `excess-three` for the [three types of excess three](ExcessThree.md).
