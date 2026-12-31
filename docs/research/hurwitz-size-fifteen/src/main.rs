@@ -584,7 +584,7 @@ fn main() {
             }
         }
     }
-    assert_eq!(coefficient_cuts.len(), 735);
+    assert_eq!(coefficient_cuts.len(), 727);
     assert_eq!(evaluation_cuts.len(), 1152);
     let cutoff = coefficient_cuts
         .iter()
