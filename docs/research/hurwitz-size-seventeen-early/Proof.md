@@ -1,11 +1,11 @@
-# Starting size seventeen through doubled genus fifteen
+# Starting size seventeen through doubled genus thirty-two
 
 For starting size 17, every distinct single-part increment satisfies the frozen
-weak interlacing comparison at doubled genus $0\le G\le15$ and every allowed
+weak interlacing comparison at doubled genus $0\le G\le32$ and every allowed
 real $b\ne0,-1$. For a fixed part length $j$ a partition containing $j$ is
 uniquely recovered from the partition of $17-j$ obtained by deleting one copy
 of $j$. The increment count is therefore $\sum_{k=0}^{16}p(k)=915$ at each
-$G$, for $14{,}640$ comparisons.
+$G$, for $30{,}195$ comparisons.
 [Coulter and Do, Corollary 4.16 and Conjecture 4.22](https://arxiv.org/pdf/2506.04002v1)
 
 The shared Rust checker computes the normalized cut–join–flip recurrence
@@ -42,6 +42,9 @@ degree, positive leading coefficient, and the prescribed sign at zero.
 The signed remainder identity supplies the root comparison at the zeros of
 the divisor. [Signed-chain proof](../hurwitz-size-fifteen/SizeFifteenInterlacing.lean)
 
+The verifier obtains 27,539 bracket comparisons and 2,656 signed remainder
+comparisons. The bracket tests cover every comparison from doubled genus 16
+through 32.
 Both checks establish
 $0<b_1<a_1<b_2<a_2<\cdots<b_7<a_7<b_8$, where $a_i$ and $b_i$ are roots
 of $A$ and $B$. The checked Lean module turns this order into the frozen
