@@ -47,6 +47,10 @@ gives the comparison at the zeros of the divisor.
 [Equal-degree elimination](../hurwitz-even-odd-gamma/EvenOddGamma.lean)
 
 Exact execution obtained 73,712 bracket comparisons and 5,068 signed
+remainder comparisons. The extension through doubled genus 64 adds
+38,784 comparisons. Every pair at each doubled genus from 33 through 64
+has a sign-bracket certificate.
+[Earlier finite range](https://github.com/lean4human/L4H-20261214-121836-B3E3-InterlacingOfMonotoneHurwitzPolynomials/issues/2#issuecomment-8246154275)
 
 Both methods give
 $0<a_1<b_1<\cdots<a_8<b_8$, where $a_i$ and $b_i$ are roots of $A$ and
