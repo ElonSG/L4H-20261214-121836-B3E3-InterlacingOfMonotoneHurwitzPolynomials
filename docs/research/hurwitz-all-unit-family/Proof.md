@@ -74,6 +74,8 @@ constant case has an empty interior root list. The general
 root-order problem for successive polynomials above this range
 remains open here.
 
+[Algebraic generating function for the coefficient normalization](AlgebraicSeries.md)
+
 Run `./replay.sh` from this directory with Rust 1.95.0 and the
 topic's pinned Lean environment. The original technical material
 is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
