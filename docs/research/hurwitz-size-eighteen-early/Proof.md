@@ -1,11 +1,11 @@
-# Starting size eighteen through doubled genus fifteen
+# Starting size eighteen through doubled genus thirty-two
 
 For starting size 18, every distinct single-part increment satisfies the
-frozen weak interlacing comparison at doubled genus $0\le G\le15$ and
+frozen weak interlacing comparison at doubled genus $0\le G\le32$ and
 every allowed real $b\ne0,-1$. Removing a fixed part of length $j$ is a
 bijection from the partitions containing $j$ to the partitions of
 $18-j$. The number of increments per genus is therefore
-$\sum_{k=0}^{17}p(k)=1{,}212$, giving $19{,}392$ comparisons.
+$\sum_{k=0}^{17}p(k)=1{,}212$, giving $39{,}996$ comparisons.
 [Coulter and Do, Corollary 4.16 and Conjecture 4.22](https://arxiv.org/pdf/2506.04002v1)
 
 The shared checker computes the normalized cut–join–flip recurrence with
@@ -46,9 +46,11 @@ degree one less than that of its divisor. The signed remainder identity
 gives the comparison at the zeros of the divisor.
 [Equal-degree elimination](../hurwitz-even-odd-gamma/EvenOddGamma.lean)
 
-Exact execution obtained 14,326 bracket comparisons and 5,066 signed
-remainder comparisons. The totals cover all 1,212 increments in each
-of the 16 doubled genera.
+Exact execution obtained 34,928 bracket comparisons and 5,068 signed
+remainder comparisons. The extension through doubled genus 32 adds
+20,604 comparisons. At $G=16$ exactly two use signed remainders, and
+at each $G$ from 17 through 32 every comparison uses sign brackets.
+[Earlier finite range](https://github.com/lean4human/L4H-20261214-121836-B3E3-InterlacingOfMonotoneHurwitzPolynomials/issues/2#issuecomment-8246032887)
 
 Both methods give
 $0<a_1<b_1<\cdots<a_8<b_8$, where $a_i$ and $b_i$ are roots of $A$ and
@@ -61,9 +63,9 @@ have the root zero. Inserting these roots gives the frozen weak order.
 Run [the replay](replay.sh) with the pinned Lean environment and Rust
 1.95.0. The script checks the target and predecessor digests, rebuilds
 the Lean proofs and runs the independent kernel checker. Rust performs
-the integer coefficient checks. The replay accepts a first doubled genus,
-an exclusive upper bound and a worker count. Its default covers the
-whole indicated range. [Shared implementation](../hurwitz-size-sixteen/src/main.rs)
+the integer coefficient checks. Use `./replay.sh 16 33 4` for the new
+range with four workers. Its default covers the whole indicated range.
+[Shared implementation](../hurwitz-size-sixteen/src/main.rs)
 
 Original technical material is licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
