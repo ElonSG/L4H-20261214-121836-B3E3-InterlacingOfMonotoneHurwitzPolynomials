@@ -77,3 +77,6 @@ remains open here.
 Run `./replay.sh` from this directory with Rust 1.95.0 and the
 topic's pinned Lean environment. The original technical material
 is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The same entry point with the argument `single-double` verifies
+the [single-double-part family](OneDouble.md).

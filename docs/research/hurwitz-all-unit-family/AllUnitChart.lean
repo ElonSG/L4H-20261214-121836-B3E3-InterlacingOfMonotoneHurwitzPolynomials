@@ -36,8 +36,15 @@ theorem all_unit_uniform_block_identity (z v : K) :
       z * ((z + v) * z - 1) - v / 2 := by
   ring
 
+theorem two_marked_double_successor_numerator {x y u c : K}
+    (hy : y * (1 - x * u) = x - u) :
+    (c * y ^ 2 - 1) * (1 - x * u) ^ 2 = c * (x - u) ^ 2 - (1 - x * u) ^ 2 := by
+  rw [← hy]
+  ring
+
 end HurwitzAllGenus
 
 #print axioms HurwitzAllGenus.all_unit_rational_parameter
 #print axioms HurwitzAllGenus.all_unit_two_marked_ratio
 #print axioms HurwitzAllGenus.all_unit_uniform_block_identity
+#print axioms HurwitzAllGenus.two_marked_double_successor_numerator

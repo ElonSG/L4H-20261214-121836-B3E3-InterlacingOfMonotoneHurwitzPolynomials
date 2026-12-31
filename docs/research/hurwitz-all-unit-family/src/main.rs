@@ -1,5 +1,7 @@
 use num_bigint::{BigInt, Sign};
 
+mod single_double;
+
 fn choose(n: usize, k: usize) -> BigInt {
     let k = k.min(n - k);
     (1..=k).fold(BigInt::from(1), |value, j| value * (n - j + 1) / j)
@@ -78,26 +80,31 @@ fn check_endpoints(row: &[BigInt]) {
     assert_eq!(at_minus_one.sign(), expected);
 }
 
-fn main() {
-    let end: usize = std::env::args()
-        .nth(1)
-        .map_or(192, |value| value.parse().unwrap());
+fn check_comparison(old: &[BigInt], new: &[BigInt]) -> usize {
+    check_endpoints(old);
+    check_endpoints(new);
+    let mut dividend = new.to_vec();
+    let mut divisor = old.to_vec();
+    let mut divisions = 0;
+    while divisor.len() > 1 {
+        let remainder = negative_remainder(&dividend, &divisor);
+        check_endpoints(&remainder);
+        assert_eq!(remainder.len() + 1, divisor.len());
+        dividend = divisor;
+        divisor = remainder;
+        divisions += 1;
+    }
+    assert_eq!(divisor[0].sign(), Sign::Plus);
+    divisions
+}
+
+fn verify_all_units(end: usize) {
+    assert!(end >= 2);
     let mut previous = row(0);
     let mut divisions = 0;
     for degree in 1..=end - 1 {
         let next = row(degree);
-        check_endpoints(&next);
-        let mut dividend = next.clone();
-        let mut divisor = previous;
-        while divisor.len() > 1 {
-            let remainder = negative_remainder(&dividend, &divisor);
-            check_endpoints(&remainder);
-            assert_eq!(remainder.len() + 1, divisor.len());
-            dividend = divisor;
-            divisor = remainder;
-            divisions += 1;
-        }
-        assert_eq!(divisor[0].sign(), Sign::Plus);
+        divisions += check_comparison(&previous, &next);
         previous = next;
     }
     assert_eq!(divisions, (end - 1) * (end - 2) / 2);
@@ -105,4 +112,15 @@ fn main() {
         "Starting sizes 2 through {end}, {} signed remainder divisions",
         divisions
     );
+}
+
+fn main() {
+    let arguments = std::env::args().skip(1).collect::<Vec<_>>();
+    match arguments.as_slice() {
+        [] => verify_all_units(192),
+        [family] if family == "single-double" => single_double::verify(128),
+        [end] => verify_all_units(end.parse().unwrap()),
+        [family, end] if family == "single-double" => single_double::verify(end.parse().unwrap()),
+        _ => panic!("expected an all-unit cutoff or single-double with an optional cutoff"),
+    }
 }
