@@ -1,4 +1,5 @@
 import MobiusTransfer
+import OrderedRealRoots
 
 namespace HurwitzAllGenus
 
@@ -46,7 +47,9 @@ theorem alternating_intervals_transfer {n : ℕ} {P Q : Polynomial ℝ}
       rw [Fin.strictMono_iff_lt_succ]
       intro i
       have hIdx : i.castSucc.succ = i.succ.castSucc := by ext; rfl
-      exact (alt i.castSucc).2.trans (hIdx ▸ (alt i.succ).1)
+      have above := (alt i.castSucc).2
+      rw [hIdx] at above
+      exact above.trans (alt i.succ).1
   have mb : StrictMono b := by
     rw [Fin.strictMono_iff_lt_succ]
     intro i
