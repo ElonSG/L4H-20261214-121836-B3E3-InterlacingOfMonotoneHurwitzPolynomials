@@ -81,7 +81,7 @@ fn check_endpoints(row: &[BigInt]) {
 fn main() {
     let end: usize = std::env::args()
         .nth(1)
-        .map_or(64, |value| value.parse().unwrap());
+        .map_or(192, |value| value.parse().unwrap());
     let mut previous = row(0);
     let mut divisions = 0;
     for degree in 1..=end - 1 {

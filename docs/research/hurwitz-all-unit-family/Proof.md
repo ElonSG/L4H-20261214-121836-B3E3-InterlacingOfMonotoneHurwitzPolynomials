@@ -68,8 +68,8 @@ $(-1,1)$. This yields the frozen weak order after the inverse
 change of variables and the common root at zero.
 [Coulter and Do, Corollary 4.16](https://arxiv.org/pdf/2506.04002v1)
 
-The Rust verifier checks 4,465 signed remainder divisions for
-every all-unit profile of starting size 2 through 96. The
+The Rust verifier checks 18,145 signed remainder divisions for
+every all-unit profile of starting size 2 through 192. The
 constant case has an empty interior root list. The general
 root-order problem for successive polynomials above this range
 remains open here.

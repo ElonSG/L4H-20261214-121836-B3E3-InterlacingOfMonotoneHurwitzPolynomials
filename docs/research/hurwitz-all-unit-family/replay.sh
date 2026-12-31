@@ -34,4 +34,4 @@ lake env leanchecker AllUnitChain
 rustup run 1.95.0 rustc -Dwarnings -C overflow-checks=yes --edition=2021 "$src_dir/DeletionControl.rs" -o "$work_dir/deletion-control"
 "$work_dir/deletion-control"
 CARGO_TARGET_DIR="$work_dir/cargo" RUSTFLAGS=-Dwarnings \
-  rustup run 1.95.0 cargo run --release --locked --manifest-path "$src_dir/Cargo.toml" -- "${1:-96}"
+  rustup run 1.95.0 cargo run --release --locked --manifest-path "$src_dir/Cargo.toml" -- "${1:-192}"
