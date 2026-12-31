@@ -150,8 +150,79 @@ theorem classify_profile_excess_four (p : List ℕ)
         exact extend (r := [2,2,2,2]) (by decide) (by decide)
       all_goals omega
 
+/-- Enumerate ordered lists of parts at least two with at most a fixed
+number of entries and at most the indicated excess. -/
+private def boundedNonunits : ℕ → ℕ → List (List ℕ)
+  | 0, _ => [[]]
+  | depth + 1, budget => [] ::
+      (List.range' 2 budget).flatMap (fun a =>
+        (boundedNonunits depth (budget-(a-1))).map (a :: ·))
+
+private theorem boundedNonunits_complete (depth budget : ℕ) (p : List ℕ)
+    (hl : p.length ≤ depth) (hp : ∀ a ∈ p, 2 ≤ a)
+    (he : profileExcess p ≤ budget) : p ∈ boundedNonunits depth budget := by
+  induction depth generalizing budget p with
+  | zero =>
+    cases p with
+    | nil => simp [boundedNonunits]
+    | cons a p => simp at hl
+  | succ depth ih =>
+    cases p with
+    | nil => simp [boundedNonunits]
+    | cons a p =>
+      have ha := hp a List.mem_cons_self
+      change a-1+profileExcess p ≤ budget at he
+      rw [boundedNonunits]
+      apply List.mem_cons_of_mem
+      apply List.mem_flatMap.mpr
+      refine ⟨a, List.mem_range'.mpr ⟨a-2, by omega, by omega⟩, ?_⟩
+      apply List.mem_map.mpr
+      refine ⟨p, ih (budget-(a-1)) p ?_ ?_ (by omega), rfl⟩
+      · simp only [List.length_cons] at hl
+        omega
+      · exact fun b hb => hp b (List.mem_cons_of_mem a hb)
+
+private theorem nonunits_length_le_excess (p : List ℕ) (hp : ∀ a ∈ p, 2 ≤ a) :
+    p.length ≤ profileExcess p := by
+  induction p with
+  | nil => exact Nat.zero_le _
+  | cons a p ih =>
+    have ha := hp a List.mem_cons_self
+    have ht := ih (fun b hb => hp b (List.mem_cons_of_mem a hb))
+    change p.length+1 ≤ a-1+profileExcess p
+    omega
+
+def excessFiveRepresentatives : List (List ℕ) :=
+  excessFourRepresentatives ++
+    [[6], [2,5], [3,4], [2,2,4], [2,3,3], [2,2,2,3], [2,2,2,2,2]]
+
+private theorem excessFive_finite_check :
+    (boundedNonunits 5 5).all (fun p =>
+      excessFiveRepresentatives.any (fun q => decide (p.Perm q))) = true := by
+  decide
+
+theorem classify_profile_excess_five (p : List ℕ)
+    (hp : ∀ a ∈ p, 0 < a) (bound : profileExcess p ≤ 5) :
+    ∃ q ∈ excessFiveRepresentatives, (p.filter (· != 1)).Perm q := by
+  let nonunits := p.filter (· != 1)
+  have hparts : ∀ a ∈ nonunits, 2 ≤ a := by
+    intro a ha
+    obtain ⟨hin, hone⟩ := List.mem_filter.mp ha
+    have hpos := hp a hin
+    have hne : a ≠ 1 := by simpa using hone
+    omega
+  have hbudget : profileExcess nonunits ≤ 5 := by
+    rw [← profileExcess_remove_units p]
+    exact bound
+  have hlength := (nonunits_length_le_excess nonunits hparts).trans hbudget
+  have henum := boundedNonunits_complete 5 5 nonunits hlength hparts hbudget
+  have hcheck := List.all_eq_true.mp excessFive_finite_check nonunits henum
+  obtain ⟨q, hq, hperm⟩ := List.any_eq_true.mp hcheck
+  exact ⟨q, hq, of_decide_eq_true hperm⟩
+
 end HurwitzAllGenus
 
 #print axioms HurwitzAllGenus.classify_small_profile_excess
 #print axioms HurwitzAllGenus.classify_profile_excess_three
 #print axioms HurwitzAllGenus.classify_profile_excess_four
+#print axioms HurwitzAllGenus.classify_profile_excess_five

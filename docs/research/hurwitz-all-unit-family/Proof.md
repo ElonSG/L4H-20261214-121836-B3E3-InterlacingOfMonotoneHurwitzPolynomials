@@ -86,3 +86,6 @@ Use `two-doubles` for the [two-double-part family](TwoDoubles.md).
 Use `excess-three` for the [three types of excess three](ExcessThree.md).
 
 Use `excess-four` for the [five types of excess four](ExcessFour.md).
+Use `excess-five` for the [seven types of excess five](ExcessFive.md).
+
+[Residue determinant for arbitrary background lengths](BackgroundDeterminant.md)

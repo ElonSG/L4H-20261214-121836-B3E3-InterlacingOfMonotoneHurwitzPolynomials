@@ -1,8 +1,10 @@
+mod third_order;
 use super::{
     check_comparison, exterior, extract, marked_row, primitive, recurrence_table,
     transform_with_endpoints, with_units, Polynomial,
 };
 use num_bigint::BigInt;
+pub use third_order::verify_excess_five;
 
 struct Taylor([Polynomial; 3]);
 
