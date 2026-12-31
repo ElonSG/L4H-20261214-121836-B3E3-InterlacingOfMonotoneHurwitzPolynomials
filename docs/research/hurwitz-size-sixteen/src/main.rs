@@ -680,7 +680,7 @@ const SIZE_SIXTEEN: FiniteComparison = FiniteComparison {
 
 const SIZE_SEVENTEEN: FiniteComparison = FiniteComparison {
     size: 17,
-    genera: 33,
+    genera: 65,
     transitions: 915,
     points: &[
         (1, 16),
@@ -721,7 +721,16 @@ fn main() {
             return;
         }
         Some("early-size-seventeen") => {
-            check_early(SIZE_SEVENTEEN, 0, SIZE_SEVENTEEN.genera, 4);
+            let (first, end, workers) = match &args[2..] {
+                [] => (0, SIZE_SEVENTEEN.genera, 4),
+                [first, end, workers] => (
+                    first.parse().unwrap(),
+                    end.parse().unwrap(),
+                    workers.parse().unwrap(),
+                ),
+                _ => panic!("expected first genus, exclusive upper genus, and worker count"),
+            };
+            check_early(SIZE_SEVENTEEN, first, end, workers);
             return;
         }
         Some("check-division") => {
